@@ -27,10 +27,44 @@ import {
 } from "../remote.js";
 import { syncTaskRecordsFromLogs } from "../orders.js";
 import { normalizeTodoState } from "../../shared/todo/index.js";
+import { remoteApiRequest } from "../remote.js";
+
+/** Справочник для выпадающего списка исполнителей в планере. */
+function assigneeDirectory(data) {
+  const centers = new Map(
+    (Array.isArray(data?.serviceCenters) ? data.serviceCenters : []).map((item) => [item.id, item.name])
+  );
+  const byName = new Map();
+  for (const employee of Array.isArray(data?.employees) ? data.employees : []) {
+    const name = String(employee?.name || "").trim();
+    if (!name) continue;
+    const detail = [employee.position, centers.get(employee.serviceCenterId)]
+      .filter(Boolean)
+      .join(" · ");
+    const previous = byName.get(name);
+    if (!previous || (!previous.includes(detail) && detail)) {
+      byName.set(name, previous ? `${previous} · ${detail}` : detail);
+    }
+  }
+  return Array.from(byName, ([name, detail]) => ({ name, detail })).sort((a, b) =>
+    a.name.localeCompare(b.name, "ru")
+  );
+}
 
 export const TODO_HANDLERS = {
   TODO_LIST: async () => {
     return todoResult(await readTodoState());
+  },
+
+  // Список исполнителей для select в карточке задачи. Офлайн-safe:
+  // при недоступном сервере планер продолжает работать с уже загруженным списком.
+  TODO_ASSIGNEES: async () => {
+    try {
+      const directory = await remoteApiRequest("/api/courier/directory", { method: "GET" });
+      return { ok: true, assignees: assigneeDirectory(directory) };
+    } catch (error) {
+      return { ok: false, error: String(error?.message || error), assignees: [] };
+    }
   },
 
   // Чтение скрытых маркеров задач из истории заказа. Офлайн-safe:

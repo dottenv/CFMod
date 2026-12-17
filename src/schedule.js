@@ -4,7 +4,7 @@
  * «О» — отпуск). Читают все сотрудники, пишет только администратор
  * (проверка прав в app.js), поэтому модель данных не знает про роли.
  */
-import { HttpError, nowIso } from "./util.js";
+import { HttpError, newId, nowIso } from "./util.js";
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -91,5 +91,81 @@ export function createSchedule({ store, now = Date.now } = {}) {
     });
   }
 
-  return { readMonth, setShift };
+  /** Множественная правка: одна транзакция на все выделенные ячейки. */
+  async function setShifts(input = {}) {
+    const month = String(input.month ?? "");
+    if (!isMonth(month)) throw new HttpError(400, "Некорректный месяц графика");
+    const cells = Array.isArray(input.cells) ? input.cells : [];
+    if (!cells.length) throw new HttpError(400, "Не выбраны ячейки");
+    if (cells.length > 1000) throw new HttpError(413, "Слишком много ячеек");
+    const maxDay = daysInMonth(month);
+    const prepared = cells.map((cell) => {
+      const serviceCenterId = String(cell?.serviceCenterId ?? "").trim().slice(0, 100);
+      const employeeId = String(cell?.employeeId ?? "").trim().slice(0, 100);
+      if (!serviceCenterId || !employeeId) throw new HttpError(400, "Нужны сервис и сотрудник");
+      const day = Math.trunc(Number(cell?.day));
+      if (!(day >= 1 && day <= maxDay)) throw new HttpError(400, "Некорректный день");
+      return { serviceCenterId, employeeId, day, shift: normalizeShift(cell.shift) };
+    });
+    const at = nowIso(now());
+
+    return store.update((draft, events) => {
+      draft.schedule = draft.schedule && typeof draft.schedule === "object" ? draft.schedule : { months: {}, templates: [] };
+      draft.schedule.months =
+        draft.schedule.months && typeof draft.schedule.months === "object" ? draft.schedule.months : {};
+      const monthData = (draft.schedule.months[month] = draft.schedule.months[month] || {});
+      for (const cell of prepared) {
+        const center = (monthData[cell.serviceCenterId] = monthData[cell.serviceCenterId] || {});
+        const days = (center[cell.employeeId] = center[cell.employeeId] || {});
+        if (cell.shift) days[cell.day] = cell.shift;
+        else delete days[cell.day];
+        if (!Object.keys(days).length) delete center[cell.employeeId];
+        if (!Object.keys(center).length) delete monthData[cell.serviceCenterId];
+      }
+      if (!Object.keys(monthData).length) delete draft.schedule.months[month];
+      draft.schedule.updatedAt = at;
+      events.push({ type: "schedule", payload: { month } });
+      return { ok: true, month, count: prepared.length };
+    });
+  }
+
+  /** Шаблоны смен живут на сервере, чтобы их видели все рабочие места. */
+  async function listTemplates() {
+    const state = await store.read();
+    const templates = Array.isArray(state?.schedule?.templates) ? state.schedule.templates : [];
+    return { ok: true, templates };
+  }
+
+  async function saveTemplate(input = {}) {
+    const name = String(input.name ?? "").trim().slice(0, 60);
+    if (!name) throw new HttpError(400, "Укажите название шаблона");
+    const shift = normalizeShift(input.shift);
+    if (!shift) throw new HttpError(400, "Шаблон не может быть пустым");
+    const template = {
+      id: String(input.id ?? "").trim().slice(0, 100) || newId(),
+      name,
+      shift
+    };
+    return store.update((draft) => {
+      draft.schedule = draft.schedule && typeof draft.schedule === "object" ? draft.schedule : { months: {}, templates: [] };
+      const list = Array.isArray(draft.schedule.templates) ? draft.schedule.templates : [];
+      const index = list.findIndex((item) => item.id === template.id);
+      if (index >= 0) list[index] = template;
+      else list.push(template);
+      draft.schedule.templates = list.slice(-100);
+      return { ok: true, template };
+    });
+  }
+
+  async function removeTemplate(id) {
+    const value = String(id ?? "").trim();
+    if (!value) throw new HttpError(400, "Не указан шаблон");
+    return store.update((draft) => {
+      const list = Array.isArray(draft.schedule?.templates) ? draft.schedule.templates : [];
+      draft.schedule.templates = list.filter((item) => item.id !== value);
+      return { ok: true };
+    });
+  }
+
+  return { readMonth, setShift, setShifts, listTemplates, saveTemplate, removeTemplate };
 }

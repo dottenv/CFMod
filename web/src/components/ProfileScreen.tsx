@@ -11,6 +11,8 @@ interface Props {
   theme: Theme;
   role: Role;
   user: AccountUser;
+  /** Сотрудникам оставляем только данные и выход: лишние настройки скрыты. */
+  compact?: boolean;
   /** Куда прокрутить при открытии вложенного пункта sidebar. */
   focus?: "account" | "settings" | "sync";
   onThemeChange: (theme: Theme) => void;
@@ -53,6 +55,7 @@ export function ProfileScreen({
   theme,
   role,
   user,
+  compact = false,
   focus = "account",
   onThemeChange,
   onSettings,
@@ -68,6 +71,7 @@ export function ProfileScreen({
   const roleLabel = user.role === "admin" ? "Администратор" : "Сотрудник";
 
   useEffect(() => {
+    if (compact && focus !== "account") return;
     const id =
       focus === "settings"
         ? "profile-settings"
@@ -76,7 +80,7 @@ export function ProfileScreen({
           : "profile-account";
     const node = document.getElementById(id);
     node?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [focus]);
+  }, [compact, focus]);
 
   const saveAssignee = (): void => {
     onSettings({ assignee });
@@ -116,7 +120,7 @@ export function ProfileScreen({
         </section>
       </div>
 
-      <div id="profile-settings" className="scroll-mt-cf-4 space-y-cf-4">
+      {!compact && <div id="profile-settings" className="scroll-mt-cf-4 space-y-cf-4">
         <Section title="Внешний вид">
           <div className="flex gap-cf-2">
             <button
@@ -202,9 +206,9 @@ export function ProfileScreen({
             )}
           </div>
         </Section>
-      </div>
+      </div>}
 
-      <div id="profile-sync" className="scroll-mt-cf-4">
+      {!compact && <div id="profile-sync" className="scroll-mt-cf-4">
         <Section title="Синхронизация" actions={<SyncStatusInline state={state} />}>
           <dl className="grid grid-cols-1 gap-x-cf-4 gap-y-cf-2 text-xs sm:grid-cols-2">
             <div className="flex justify-between gap-cf-2">
@@ -250,9 +254,9 @@ export function ProfileScreen({
             </p>
           </div>
         </Section>
-      </div>
+      </div>}
 
-      <Section title="Подключение по QR">
+      {!compact && <Section title="Подключение по QR">
         <div className="flex items-center gap-cf-2">
           <QrIcon className="h-5 w-5 shrink-0 text-cf-muted" />
           <p className="text-xs leading-relaxed text-cf-muted">
@@ -261,12 +265,14 @@ export function ProfileScreen({
             устройства: после сканирования введите одноразовый код приглашения сотрудника.
           </p>
         </div>
-      </Section>
+      </Section>}
 
-      <p className="px-cf-1 text-center text-xs leading-relaxed text-cf-muted">
-        Задачи, настройки и очередь изменений хранятся в этом браузере и на локальном сервере.
-        Оффлайн-очередь отправляется по порядку при восстановлении связи. Секреты не сохраняются.
-      </p>
+      {!compact && (
+        <p className="px-cf-1 text-center text-xs leading-relaxed text-cf-muted">
+          Задачи, настройки и очередь изменений хранятся в этом браузере и на локальном сервере.
+          Оффлайн-очередь отправляется по порядку при восстановлении связи. Секреты не сохраняются.
+        </p>
+      )}
 
       {confirmLogout && (
         <ConfirmDialog

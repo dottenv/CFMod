@@ -135,6 +135,18 @@ export const ScheduleShiftSchema = z.object({
   code: z.string()
 });
 
+export const ScheduleShiftInputSchema = z.object({
+  start: z.string().max(5),
+  end: z.string().max(5),
+  code: z.string().max(8)
+});
+
+export const ScheduleTemplateSchema = z.object({
+  id: categoryId,
+  name: z.string().min(1).max(60),
+  shift: ScheduleShiftInputSchema
+});
+
 export const CourierDirectorySchema = z.object({
   ok: z.boolean().optional(),
   updatedAt: iso.nullable(),

@@ -1,8 +1,18 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { DIRECTORY_CACHE_KEY, loadCache, saveCache } from "../offline";
 import { useDoubleTap } from "../hooks/useDoubleTap";
 import { useModalFocus } from "../hooks/useModalFocus";
-import type { LocalTask, OrderOption, OrderRef, Priority, Status, Task, TaskDraft } from "../types";
+import type {
+  CourierDirectory,
+  LocalTask,
+  OrderOption,
+  OrderRef,
+  Priority,
+  Status,
+  Task,
+  TaskDraft
+} from "../types";
 import {
   draftToPatch,
   formatTimestamp,
@@ -62,6 +72,26 @@ function formFromTask(task: LocalTask): Form {
   };
 }
 
+/** Сотрудники из справочника: value — имя, оно же уходит исполнителем задачи. */
+function directoryAssignees(directory: CourierDirectory | null): Array<{ name: string; detail: string }> {
+  const centers = new Map((directory?.serviceCenters ?? []).map((center) => [center.id, center.name]));
+  const byName = new Map<string, string>();
+  for (const employee of directory?.employees ?? []) {
+    const name = employee.name.trim();
+    if (!name) continue;
+    const detail = [employee.position, centers.get(employee.serviceCenterId)]
+      .filter(Boolean)
+      .join(" · ");
+    const previous = byName.get(name);
+    if (!previous || (!previous.includes(detail) && detail)) {
+      byName.set(name, previous ? `${previous} · ${detail}` : detail);
+    }
+  }
+  return Array.from(byName, ([name, detail]) => ({ name, detail })).sort((a, b) =>
+    a.name.localeCompare(b.name, "ru")
+  );
+}
+
 function toDraft(form: Form): TaskDraft {
   return {
     title: form.title,
@@ -98,6 +128,7 @@ export function TaskSheet({
   const [form, setForm] = useState<Form>(() => (task ? formFromTask(task) : emptyForm(defaultAssignee)));
   const [orderQuery, setOrderQuery] = useState(() => (task?.orderRef ? orderCaption(task.orderRef) : ""));
   const [orderOptions, setOrderOptions] = useState<OrderOption[]>([]);
+  const [assignees, setAssignees] = useState<Array<{ name: string; detail: string }>>([]);
   const [orderLoading, setOrderLoading] = useState(false);
   const [orderFocused, setOrderFocused] = useState(false);
   const dialogRef = useModalFocus<HTMLDivElement>(onClose);
@@ -133,6 +164,35 @@ export function TaskSheet({
       window.clearTimeout(timer);
     };
   }, [orderFocused, form.orderRef, orderQuery]);
+
+  /** Список исполнителей: сначала кэш, затем свежий справочник сервера. */
+  useEffect(() => {
+    let active = true;
+    setAssignees(directoryAssignees(loadCache<CourierDirectory>(DIRECTORY_CACHE_KEY)));
+    api.courier
+      .directory()
+      .then((directory) => {
+        saveCache(DIRECTORY_CACHE_KEY, directory);
+        if (active) setAssignees(directoryAssignees(directory));
+      })
+      .catch(() => {
+        // Без справочника остаёмся на кэше: ручной ввод больше не нужен.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const assigneeOptions = (() => {
+    const options = [...assignees];
+    for (const name of [defaultAssignee, form.assignee]) {
+      const value = name.trim();
+      if (value && !options.some((option) => option.name === value)) {
+        options.push({ name: value, detail: "" });
+      }
+    }
+    return options;
+  })();
 
   const set = <K extends keyof Form>(key: K, value: Form[K]): void => {
     setForm((previous) => ({ ...previous, [key]: value }));
@@ -391,13 +451,20 @@ export function TaskSheet({
             <label className={cfLabel} htmlFor="task-assignee">
               Исполнитель
             </label>
-            <input
+            <select
               id="task-assignee"
               className="cf-field"
               value={form.assignee}
-              placeholder="Кому выдана задача"
               onChange={(event) => set("assignee", event.target.value)}
-            />
+            >
+              <option value="">Без исполнителя</option>
+              {assigneeOptions.map((option) => (
+                <option key={option.name} value={option.name}>
+                  {option.name}
+                  {option.detail ? ` · ${option.detail}` : ""}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>

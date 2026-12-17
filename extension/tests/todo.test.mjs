@@ -624,3 +624,10 @@ test("content/todo: visibilitychange обновляет статус и тихи
   assert.match(todoContent, /now - state\.lastRemotePullAt < 5000/);
   assert.match(todoContent, /syncRemoteNow\(\{ silent: true \}\)/);
 });
+
+test("content/todo: карточка задачи имеет select исполнителя из справочника", () => {
+  assert.match(todoContent, /id="cf-todo-assignee"/);
+  assert.match(todoContent, /data-field="assignee"/);
+  assert.match(todoContent, /TODO_ASSIGNEES/);
+  assert.match(todoContent, /loadAssignees/);
+});

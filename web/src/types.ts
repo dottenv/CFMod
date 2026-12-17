@@ -10,7 +10,9 @@ import {
   OrderOptionSchema,
   OrderRefSchema,
   PrioritySchema,
+  ScheduleShiftInputSchema,
   ScheduleShiftSchema,
+  ScheduleTemplateSchema,
   SourceSchema,
   StatusSchema,
   TaskSchema
@@ -58,6 +60,8 @@ export type CourierStatus = z.infer<typeof CourierStatusSchema>;
 export type CourierItem = z.infer<typeof CourierItemSchema>;
 export type CourierJob = z.infer<typeof CourierJobSchema>;
 export type CourierDirectory = z.infer<typeof CourierDirectorySchema>;
+export type ScheduleTemplate = z.infer<typeof ScheduleTemplateSchema>;
+export type ScheduleShiftInput = z.infer<typeof ScheduleShiftInputSchema>;
 
 /** Роль выбирается один раз за сессию (sessionStorage). */
 export type Role = "planner" | "courier" | "dispatcher";

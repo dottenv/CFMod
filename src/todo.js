@@ -107,6 +107,8 @@ export function createTodoService({ store, now = Date.now } = {}) {
         ok: true,
         revision: draft.revision,
         applied: result.applied,
+        changedIds: result.changedIds,
+        changedTasks: result.changedIds.map((id) => draft.tasks[id]?.task).filter(Boolean),
         tasks: listChangedTasks(draft, from, LIMITS.syncBatch)
       };
     });

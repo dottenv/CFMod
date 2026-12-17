@@ -62,9 +62,10 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "КП",
     Icon: KpIcon,
     kpOnly: true,
+    adminOnly: true,
     children: [
-      { id: "kp", label: "Настройки", Icon: SettingsIcon },
-      { id: "kp-preview", label: "Превью", Icon: ListIcon }
+      { id: "kp", label: "Настройки", Icon: SettingsIcon, adminOnly: true },
+      { id: "kp-preview", label: "Превью", Icon: ListIcon, adminOnly: true }
     ]
   },
   {
@@ -86,8 +87,8 @@ export const NAV_SECTIONS: NavSection[] = [
     Icon: UserIcon,
     children: [
       { id: "profile", label: "Личные данные", Icon: UserIcon },
-      { id: "profile-settings", label: "Настройки", Icon: SettingsIcon },
-      { id: "profile-sync", label: "Синхронизация", Icon: RefreshIcon }
+      { id: "profile-settings", label: "Настройки", Icon: SettingsIcon, adminOnly: true },
+      { id: "profile-sync", label: "Синхронизация", Icon: RefreshIcon, adminOnly: true }
     ]
   }
 ];
@@ -113,7 +114,7 @@ export function visibleChildren(section: NavSection, user: AccountUser, role: Ro
   return section.children.filter((child) => {
     if (child.adminOnly && user.role !== "admin") return false;
     if (child.deliveryOnly && !canUseDelivery(role)) return false;
-    if (child.kpOnly && !canUseKp(role)) return false;
+    if (child.kpOnly && (user.role !== "admin" || !canUseKp(role))) return false;
     return true;
   });
 }
@@ -121,7 +122,7 @@ export function visibleChildren(section: NavSection, user: AccountUser, role: Ro
 export function visibleSections(user: AccountUser, role: Role): NavSection[] {
   return NAV_SECTIONS.filter((section) => {
     if (section.adminOnly && user.role !== "admin") return false;
-    if (section.kpOnly && !canUseKp(role)) return false;
+    if (section.kpOnly && (user.role !== "admin" || !canUseKp(role))) return false;
     return visibleChildren(section, user, role).length > 0;
   });
 }

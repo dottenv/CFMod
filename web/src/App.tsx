@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { MobileDrawer, Sidebar, ROLE_LABEL, leafLabelForTab, sectionForTab } from "./components/AppNav";
+import {
+  MobileDrawer,
+  Sidebar,
+  ROLE_LABEL,
+  leafLabelForTab,
+  sectionForTab,
+  visibleSections
+} from "./components/AppNav";
 import { AuthExchange } from "./components/AuthExchange";
 import { DeliveryScreen } from "./components/DeliveryScreen";
 import { LoginScreen } from "./components/LoginScreen";
@@ -416,10 +423,29 @@ export default function App() {
   ).length;
   const todayCount = all.filter(isTodayTask).length;
 
-  const changeTab = useCallback((next: Tab) => {
-    setTab(next);
-    setMobileNavOpen(false);
-  }, []);
+  /** Скрытые разделы недоступны не только в меню, но и прямым переходом. */
+  const tabAllowed = useCallback(
+    (next: Tab): boolean => {
+      if (session.phase !== "ready") return true;
+      return visibleSections(session.user, role).some((section) =>
+        section.children.some((child) => child.id === next)
+      );
+    },
+    [role, session]
+  );
+
+  useEffect(() => {
+    if (session.phase === "ready" && !tabAllowed(tab)) setTab("today");
+  }, [role, session, tab, tabAllowed]);
+
+  const changeTab = useCallback(
+    (next: Tab) => {
+      if (!tabAllowed(next)) return;
+      setTab(next);
+      setMobileNavOpen(false);
+    },
+    [tabAllowed]
+  );
 
   const header =
     tab === "today"
@@ -630,13 +656,14 @@ export default function App() {
                 onSettings={(patch) => store.setSettings(patch)}
               />
             ) : tab === "notifications" ? (
-              <NotificationsScreen />
+              <NotificationsScreen user={user} />
             ) : tab === "profile" || tab === "profile-settings" || tab === "profile-sync" ? (
               <ProfileScreen
                 state={state}
                 theme={theme}
                 role={role}
                 user={user}
+                compact={user.role !== "admin"}
                 focus={
                   tab === "profile-settings"
                     ? "settings"

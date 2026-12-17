@@ -13,7 +13,8 @@ if (root) {
   );
 }
 
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
+// Push работает и на localhost: registration нужна также в dev-сборке.
+if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     try {
       navigator.serviceWorker.register("/sw.js").catch(() => {

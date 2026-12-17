@@ -24,7 +24,10 @@ function emptyState(deviceId) {
     lastError: null,
     kpPricing: { ...KP_PRICING_DEFAULT, discountTiers: KP_PRICING_DEFAULT.discountTiers.map((x) => ({ ...x })), lineRules: { _default: { ...KP_PRICING_DEFAULT.lineRules._default }, workRules: {} } },
     // График работы: табель смен по месяцам, сервисам и сотрудникам.
-    schedule: { updatedAt: null, months: {} },
+    schedule: { updatedAt: null, months: {}, templates: [] },
+    // Web Push: ключи VAPID и подписки браузеров создаются локально,
+    // секреты в репозиторий не попадают.
+    webPush: { vapid: null, subscriptions: [] },
     outbox: [],
     deviceId: deviceId || newId(),
     // Курьер: справочник СЦ/сотрудников от расширения, задания и команды
@@ -80,7 +83,26 @@ function normalizeState(parsed, preferredDeviceId) {
       months:
         parsed.schedule?.months && typeof parsed.schedule.months === "object"
           ? parsed.schedule.months
-          : {}
+          : {},
+      templates: Array.isArray(parsed.schedule?.templates)
+        ? parsed.schedule.templates.filter(
+            (item) => item && typeof item.id === "string" && typeof item.name === "string" && item.shift
+          )
+        : []
+    },
+    webPush: {
+      vapid:
+        parsed.webPush?.vapid &&
+        typeof parsed.webPush.vapid === "object" &&
+        typeof parsed.webPush.vapid.publicKey === "string" &&
+        typeof parsed.webPush.vapid.privateKey === "object"
+          ? parsed.webPush.vapid
+          : null,
+      subscriptions: Array.isArray(parsed.webPush?.subscriptions)
+        ? parsed.webPush.subscriptions.filter(
+            (item) => item && typeof item.endpoint === "string" && item.keys && typeof item.keys === "object"
+          )
+        : []
     },
     outbox: Array.isArray(parsed.outbox) ? parsed.outbox : [],
     courier: {

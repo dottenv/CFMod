@@ -8,6 +8,8 @@ import {
   CourierJobsSchema,
   CourierJobStatusSchema,
   OrdersIndexSchema,
+  ScheduleBulkSchema,
+  ScheduleTemplateSchema,
   validate
 } from "./schemas.js";
 import { HttpError, isLocalHostHeader, readJson, safeLog, sendJson } from "./util.js";
@@ -17,7 +19,7 @@ function setCors(req, res) {
   const origin = req.headers.origin;
   res.setHeader("Access-Control-Allow-Origin", origin || "*");
   res.setHeader("Access-Control-Allow-Credentials", "true");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,DELETE,OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
   // Cache-Control: EventSource/SSE-клиенты шлют no-cache; без него preflight падает.
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Cache-Control");
   res.setHeader("Vary", "Origin");
@@ -43,6 +45,8 @@ function equalSecret(left, right) {
 
 function isPublicRoute(pathname, method) {
   if (pathname === "/api/health" && method === "GET") return true;
+  // Публичный ключ нужен браузеру до входа, чтобы создать push-подписку.
+  if (pathname === "/api/push/vapid" && method === "GET") return true;
   // Только публичные адреса туннелей: они и так видны в QR и веб-клиенте.
   if (pathname === "/api/public-urls" && method === "GET") return true;
   // Опрос сессии и выход не требуют cookie по определению.
@@ -234,6 +238,7 @@ export function createHttpApp({
   outbox,
   courier,
   schedule,
+  push = null,
   logger = () => {}
 }) {
   async function extensionToken() {
@@ -270,6 +275,20 @@ export function createHttpApp({
     }
     if (user.role !== "admin") {
       sendJson(res, 403, { ok: false, error: "Доступно только администратору" });
+      return null;
+    }
+    return user;
+  }
+
+  /** Администратор или управляющий: единая проверка для всех правок графика. */
+  async function requireScheduleEditor(req, res) {
+    const user = await accounts.currentUser(req);
+    if (!user) {
+      sendJson(res, 401, { ok: false, error: "Требуется авторизация" });
+      return null;
+    }
+    if (user.role !== "admin" && user.role !== "manager") {
+      sendJson(res, 403, { ok: false, error: "Нет прав на изменение графика" });
       return null;
     }
     return user;
@@ -341,7 +360,18 @@ export function createHttpApp({
       }
 
       if (pathname === "/api/sync" && method === "POST") {
-        sendJson(res, 200, await todo.postSync(await readJson(req)));
+        const body = await readJson(req);
+        const result = await todo.postSync(body);
+        if (push) {
+          const clientIds = Array.isArray(body?.changes)
+            ? body.changes.map((change) => change?.clientId).filter(Boolean)
+            : [];
+          // Отправка не задерживает ответ клиенту; ошибки пуш-сервиса не ломают sync.
+          void push
+            .notifyTaskChanges({ tasks: result.changedTasks ?? [], clientIds })
+            .catch((reason) => safeLog(logger, "push.notify-error", { error: reason?.name || "error" }));
+        }
+        sendJson(res, 200, result);
         return;
       }
 
@@ -465,16 +495,93 @@ export function createHttpApp({
       }
 
       if (pathname === "/api/schedule" && (method === "PUT" || method === "POST")) {
+        if (!(await requireScheduleEditor(req, res))) return;
+        sendJson(res, 200, await schedule.setShift(await readJson(req)));
+        return;
+      }
+
+      // Множественное редактирование: одна транзакция на все выделенные ячейки.
+      if (pathname === "/api/schedule/bulk" && method === "POST") {
+        if (!(await requireScheduleEditor(req, res))) return;
+        const parsed = validate(ScheduleBulkSchema, await readJson(req));
+        if (!parsed.ok) throw new HttpError(400, `Некорректные ячейки графика: ${parsed.error}`);
+        sendJson(res, 200, await schedule.setShifts(parsed.data));
+        return;
+      }
+
+      if (pathname === "/api/schedule/templates" && method === "GET") {
+        sendJson(res, 200, await schedule.listTemplates());
+        return;
+      }
+
+      if (pathname === "/api/schedule/templates" && (method === "PUT" || method === "POST")) {
+        if (!(await requireScheduleEditor(req, res))) return;
+        const parsed = validate(ScheduleTemplateSchema, await readJson(req));
+        if (!parsed.ok) throw new HttpError(400, `Некорректный шаблон смены: ${parsed.error}`);
+        sendJson(res, 200, await schedule.saveTemplate(parsed.data));
+        return;
+      }
+
+      if (pathname === "/api/schedule/templates" && method === "DELETE") {
+        if (!(await requireScheduleEditor(req, res))) return;
+        const id = url.searchParams.get("id") || "";
+        sendJson(res, 200, await schedule.removeTemplate(id));
+        return;
+      }
+
+      // ---------- Web Push: подписки браузера и тестовая отправка ----------
+      if (pathname === "/api/push/vapid" && method === "GET") {
+        if (!push) {
+          sendJson(res, 503, { ok: false, error: "Push-сервис недоступен" });
+          return;
+        }
+        sendJson(res, 200, { ok: true, publicKey: await push.publicKey() });
+        return;
+      }
+
+      if (pathname === "/api/push/status" && method === "GET") {
+        if (!push) {
+          sendJson(res, 503, { ok: false, error: "Push-сервис недоступен" });
+          return;
+        }
+        sendJson(res, 200, await push.status());
+        return;
+      }
+
+      if (pathname === "/api/push/subscribe" && method === "POST") {
+        if (!push) {
+          sendJson(res, 503, { ok: false, error: "Push-сервис недоступен" });
+          return;
+        }
         const user = await accounts.currentUser(req);
         if (!user) {
           sendJson(res, 401, { ok: false, error: "Требуется авторизация" });
           return;
         }
-        if (user.role !== "admin" && user.role !== "manager") {
-          sendJson(res, 403, { ok: false, error: "Нет прав на изменение графика" });
+        sendJson(res, 200, await push.subscribe(await readJson(req), user));
+        return;
+      }
+
+      if (pathname === "/api/push/unsubscribe" && method === "POST") {
+        if (!push) {
+          sendJson(res, 503, { ok: false, error: "Push-сервис недоступен" });
           return;
         }
-        sendJson(res, 200, await schedule.setShift(await readJson(req)));
+        sendJson(res, 200, await push.unsubscribe(await readJson(req)));
+        return;
+      }
+
+      if (pathname === "/api/push/test" && method === "POST") {
+        if (!push) {
+          sendJson(res, 503, { ok: false, error: "Push-сервис недоступен" });
+          return;
+        }
+        const user = await accounts.currentUser(req);
+        if (!user) {
+          sendJson(res, 401, { ok: false, error: "Требуется авторизация" });
+          return;
+        }
+        sendJson(res, 200, await push.sendTest(user));
         return;
       }
 
@@ -489,7 +596,11 @@ export function createHttpApp({
       }
 
       if (pathname === "/api/tasks" && method === "POST") {
-        sendJson(res, 201, await todo.createTask(await readJson(req)));
+        const result = await todo.createTask(await readJson(req));
+        if (push && result.task) {
+          void push.notifyTaskChanges({ tasks: [result.task] }).catch(() => {});
+        }
+        sendJson(res, 201, result);
         return;
       }
 
@@ -502,7 +613,11 @@ export function createHttpApp({
 
       match = pathname.match(/^\/api\/tasks\/([^/]+)$/);
       if (match && method === "PATCH") {
-        sendJson(res, 200, await todo.patchTask(decodeURIComponent(match[1]), await readJson(req)));
+        const result = await todo.patchTask(decodeURIComponent(match[1]), await readJson(req));
+        if (push && result.task) {
+          void push.notifyTaskChanges({ tasks: [result.task] }).catch(() => {});
+        }
+        sendJson(res, 200, result);
         return;
       }
       if (match && method === "DELETE") {

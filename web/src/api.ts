@@ -6,6 +6,7 @@ import {
   OrderOptionSchema,
   QrStatusSchema,
   ScheduleShiftSchema,
+  ScheduleTemplateSchema,
   TaskSchema
 } from "./contracts";
 import type {
@@ -16,6 +17,8 @@ import type {
   KpPricing,
   OrderOption,
   ScheduleShift,
+  ScheduleShiftInput,
+  ScheduleTemplate,
   Task
 } from "./types";
 import { z } from "zod";
@@ -315,9 +318,74 @@ export const api = {
       serviceCenterId: string;
       employeeId: string;
       day: number;
-      shift: { start: string; end: string; code: string } | null;
+      shift: ScheduleShiftInput | null;
     }): Promise<{ ok: boolean }> {
       return request("/schedule", json("PUT", body));
+    },
+
+    /** Одна транзакция на все выделенные ячейки (включая очистку). */
+    bulk(body: {
+      month: string;
+      cells: Array<{
+        serviceCenterId: string;
+        employeeId: string;
+        day: number;
+        shift: ScheduleShiftInput | null;
+      }>;
+    }): Promise<{ ok: boolean; count: number }> {
+      return request("/schedule/bulk", json("POST", body));
+    },
+
+    templates(): Promise<ScheduleTemplate[]> {
+      return request<{ ok: boolean; templates: unknown[] }>("/schedule/templates").then((response) =>
+        response.templates.map((item) => ScheduleTemplateSchema.parse(item))
+      );
+    },
+
+    saveTemplate(input: {
+      id?: string;
+      name: string;
+      shift: ScheduleShiftInput;
+    }): Promise<ScheduleTemplate> {
+      return request<{ ok: boolean; template: unknown }>(
+        "/schedule/templates",
+        json("PUT", input)
+      ).then((response) => ScheduleTemplateSchema.parse(response.template));
+    },
+
+    removeTemplate(id: string): Promise<{ ok: boolean }> {
+      const query = new URLSearchParams({ id });
+      return request(`/schedule/templates?${query.toString()}`, { method: "DELETE" });
+    }
+  },
+
+  /** Web Push: подписка живёт в браузере, сервер хранит только endpoint и ключи. */
+  webPush: {
+    vapid(): Promise<{ publicKey: string }> {
+      return request<{ ok: boolean; publicKey: string }>("/push/vapid");
+    },
+
+    status(): Promise<{ configured: boolean; subscriptions: number }> {
+      return request<{ ok: boolean; configured: boolean; subscriptions: number }>("/push/status");
+    },
+
+    subscribe(
+      subscription: {
+        endpoint: string;
+        keys: { p256dh: string; auth: string };
+        expirationTime?: number | null;
+      },
+      clientId: string
+    ): Promise<{ ok: boolean }> {
+      return request("/push/subscribe", json("POST", { ...subscription, clientId }));
+    },
+
+    unsubscribe(endpoint: string): Promise<{ ok: boolean }> {
+      return request("/push/unsubscribe", json("POST", { endpoint }));
+    },
+
+    test(): Promise<{ sent: number }> {
+      return request<{ ok: boolean; sent: number }>("/push/test", { method: "POST" });
     }
   },
 

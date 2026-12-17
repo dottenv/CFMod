@@ -10,6 +10,7 @@ import { createSchedule } from "./schedule.js";
 import { createStore } from "./storage.js";
 import { createTodoService } from "./todo.js";
 import { createUpdates } from "./updates.js";
+import { createWebPush } from "./web-push.js";
 import { safeLog } from "./util.js";
 
 export async function createLocalServer(options = {}) {
@@ -54,6 +55,7 @@ export async function createLocalServer(options = {}) {
     baseUrl: config.mainBaseUrl,
     logger
   });
+  const push = createWebPush({ store, fetchImpl, logger });
 
   const app = createHttpApp({
     config,
@@ -66,6 +68,7 @@ export async function createLocalServer(options = {}) {
     updates,
     courier,
     schedule,
+    push,
     logger
   });
 
@@ -101,5 +104,19 @@ export async function createLocalServer(options = {}) {
     });
   }
 
-  return { ...app, store, todo, realtime, accounts, courier, schedule, mainClient, outbox, updates, start, stop };
+  return {
+    ...app,
+    store,
+    todo,
+    realtime,
+    accounts,
+    courier,
+    schedule,
+    push,
+    mainClient,
+    outbox,
+    updates,
+    start,
+    stop
+  };
 }

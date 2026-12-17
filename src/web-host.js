@@ -28,6 +28,7 @@ const MIME = {
   ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
   ".map": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
@@ -162,10 +163,13 @@ export function createWebHost(options = {}) {
       return;
     }
 
+    const name = path.basename(full);
+    const noCache = name === "index.html" || name === "sw.js" || name.endsWith(".webmanifest");
     res.writeHead(200, {
       "Content-Type": contentType(full),
       "Content-Length": stat.size,
-      "Cache-Control": path.basename(full) === "index.html" ? "no-cache" : "public, max-age=3600"
+      "Cache-Control": noCache ? "no-cache" : "public, max-age=3600",
+      ...(name === "sw.js" ? { "Service-Worker-Allowed": "/" } : {})
     });
     const stream = createReadStream(full);
     stream.on("error", () => {

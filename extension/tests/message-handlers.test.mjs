@@ -12,6 +12,7 @@ const messages = read("background/messages.js");
 
 const EXPECTED = [
   "TODO_LIST",
+  "TODO_ASSIGNEES",
   "TODO_SYNC",
   "TODO_UPSERT",
   "TODO_DELETE",
@@ -51,4 +52,6 @@ test("домен не регистрирует подписки chrome.* и не
   const source = read("background/handlers/todo.js");
   assert.doesNotMatch(source, /chrome\.[A-Za-z0-9_.]+\.addListener/);
   assert.doesNotMatch(source, /export function createMessageRouter/);
+  assert.match(source, /TODO_ASSIGNEES/);
+  assert.match(source, /"\/api\/courier\/directory"/);
 });

@@ -228,6 +228,53 @@ export const CourierCommandResultSchema = z.object({
   error: z.string().max(1000).optional().default("")
 });
 
+/** Web Push: подписка браузера, приходит с ServiceWorkerRegistration.pushManager. */
+const base64urlKey = z.string().regex(/^[A-Za-z0-9_-]+$/, "Некорректный ключ подписки");
+export const PushSubscriptionSchema = z.object({
+  endpoint: z.string().url().refine((value) => {
+    try {
+      return new URL(value).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "Endpoint подписки должен быть HTTPS"),
+  keys: z.object({
+    p256dh: base64urlKey,
+    auth: base64urlKey
+  }),
+  expirationTime: z.number().int().nonnegative().nullable().optional(),
+  clientId: z.string().max(100).optional().default("")
+});
+
+/** График работы: массовая правка и пользовательские шаблоны смен. */
+const scheduleTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Некорректное время");
+export const ScheduleShiftInputSchema = z.object({
+  start: z.union([scheduleTime, z.literal("")]),
+  end: z.union([scheduleTime, z.literal("")]),
+  code: z.string().max(8)
+}).refine((shift) => {
+  if (shift.start && shift.end) return shift.start < shift.end;
+  return Boolean(shift.code);
+}, "Нужны корректные время или код смены");
+
+export const ScheduleCellSchema = z.object({
+  serviceCenterId: z.string().min(1).max(100),
+  employeeId: z.string().min(1).max(100),
+  day: z.number().int().min(1).max(31),
+  shift: ScheduleShiftInputSchema.nullable()
+});
+
+export const ScheduleBulkSchema = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Некорректный месяц"),
+  cells: z.array(ScheduleCellSchema).max(1000)
+});
+
+export const ScheduleTemplateSchema = z.object({
+  id: z.string().min(1).max(100).optional(),
+  name: z.string().min(1).max(60),
+  shift: ScheduleShiftInputSchema
+});
+
 export const validate = (schema, value) => {
   const result = schema.safeParse(value);
   return result.success ? { ok: true, data: result.data } : { ok: false, error: result.error.message };

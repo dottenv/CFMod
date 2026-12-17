@@ -1,7 +1,7 @@
 /* CFMod service worker: версионированный, network-first для навигации и
    stale-while-revalidate для статики. /api/**, /auth/** и /api/stream не кэшируются. */
 
-const CACHE_VERSION = "cfmod-v1";
+const CACHE_VERSION = "cfmod-v2";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const CURRENT_CACHES = new Set([SHELL_CACHE, STATIC_CACHE]);
@@ -107,6 +107,44 @@ self.addEventListener("fetch", (event) => {
       const cached = await cache.match(request);
       if (cached) return cached;
       return (await revalidate) || Response.error();
+    })
+  );
+});
+
+/** Web Push: сервер шлёт шифрованный JSON показать системное уведомление. */
+self.addEventListener("push", (event) => {
+  let payload = {};
+  if (event.data) {
+    try {
+      payload = event.data.json();
+    } catch {
+      payload = { body: event.data.text() };
+    }
+  }
+  const title = String(payload.title || "CFMod").slice(0, 200);
+  const url = String(payload.url || "/");
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: String(payload.body || "").slice(0, 500),
+      icon: "/icon-192.png",
+      badge: "/favicon.svg",
+      tag: String(payload.tag || "cfmod"),
+      renotify: true,
+      data: { url, taskId: payload.taskId || "" }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const raw = String(event.notification.data?.url || "/");
+  const target = new URL(raw, self.location.origin);
+  if (target.origin !== self.location.origin) target.pathname = "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (list) => {
+      const found = list.find((client) => client.url === target.href);
+      if (found) return found.focus();
+      return self.clients.openWindow(target.href);
     })
   );
 });

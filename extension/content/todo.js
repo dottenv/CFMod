@@ -392,6 +392,7 @@
     view: normalizeView(null),
     selectedId: null,
     draft: null,
+    assignees: [],
     query: "",
     orderSources: [],
     commentsCache: { map: {}, ids: {} },
@@ -579,6 +580,17 @@
     }
     const draft = state.draft;
     const checklist = Array.isArray(draft.checklist) ? draft.checklist : [];
+    // Значение — имя сотрудника; оно же уходит в задачу и совпадает с аккаунтом.
+    const assigneeOptions = state.assignees.filter((item) => item && item.name);
+    if (draft.assignee && !assigneeOptions.some((item) => item.name === draft.assignee)) {
+      assigneeOptions.unshift({ name: draft.assignee, detail: "" });
+    }
+    const assigneeMarkup = assigneeOptions
+      .map((item) => {
+        const label = item.detail ? `${item.name} · ${item.detail}` : item.name;
+        return `<option value="${escapeHtml(item.name)}"${item.name === draft.assignee ? " selected" : ""}>${escapeHtml(label)}</option>`;
+      })
+      .join("");
     const orderRef = draft.orderRef;
     const showOrderBlocks = Boolean(state.view.showComments && orderRef);
     const dueValue = draft.dueAt ? String(draft.dueAt).slice(0, 16) : "";
@@ -612,6 +624,13 @@
             ${TODO_PRIORITIES.map((p) => `<option value="${p}"${p === draft.priority ? " selected" : ""}>${escapeHtml(TODO_PRIORITY_LABELS[p])}</option>`).join("")}
           </select>
         </div>
+      </div>
+      <div class="field">
+        <label for="cf-todo-assignee">Исполнитель</label>
+        <select id="cf-todo-assignee" class="cf-select" data-field="assignee">
+          <option value="">Без исполнителя</option>
+          ${assigneeMarkup}
+        </select>
       </div>
       <div class="field">
         <label for="cf-todo-due">Срок (дата и время)</label>
@@ -1528,6 +1547,19 @@
     return true;
   }
 
+  /** Справочник исполнителей: при ошибке остаёмся на ранее загруженном списке. */
+  async function loadAssignees() {
+    try {
+      const res = await send({ type: "TODO_ASSIGNEES" });
+      if (!res || !res.ok || !Array.isArray(res.assignees)) return;
+      state.assignees = res.assignees.filter((item) => item && item.name);
+      const detailEl = $('[data-role="detail"]');
+      if (state.open && detailEl && !detailEl.contains(document.activeElement)) renderDetail();
+    } catch (_) {
+      // Справочник необязателен: задачи продолжают работать локально.
+    }
+  }
+
   async function syncRemoteNow(options = {}) {
     const opts = options && typeof options === "object" ? options : {};
     if (!state.remote || !state.remote.enabled) {
@@ -1671,6 +1703,7 @@
     }
     setStatus("");
     await loadState();
+    void loadAssignees();
     applyRemoteSync(); // старый маркер [crmfix-task:v1] остаётся fallback
     loadRemoteStatus().then(() => {
       if (state.remote.enabled) syncRemoteNow({ silent: true });
