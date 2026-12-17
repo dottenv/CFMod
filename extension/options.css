@@ -1,0 +1,68 @@
+/* CFMod options — страница-специфичные правила.
+   Светлая палитра и компоненты приходят из shared/ui (styles.js);
+   здесь только тёмная тема и раскладка страницы настроек. */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cf-text: rgba(255,255,255,.88);
+    --cf-text-2: rgba(255,255,255,.65);
+    --cf-text-3: rgba(255,255,255,.45);
+    --cf-border: #424242;
+    --cf-split: var(--cf-split-dark);
+    --cf-bg: var(--cf-bg-dark);
+    --cf-card: var(--cf-card-dark);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cf-bg); color: var(--cf-text); font: 14px / var(--cf-line-height) var(--cf-font); }
+
+.topbar { background: var(--cf-card); border-bottom: 1px solid var(--cf-split); }
+.topbar-inner { max-width: 960px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+.logo { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--cf-radius-sm); background: var(--cf-primary); color: var(--cf-white); font-size: 12px; }
+
+.page { max-width: 960px; margin: 0 auto; padding: 16px 24px 48px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--cf-split); margin-bottom: 16px; overflow-x: auto; }
+.tab { border: 0; background: none; padding: 10px 16px; color: var(--cf-text-2); font: inherit; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tab:hover { color: var(--cf-primary); }
+.tab.active { color: var(--cf-primary); border-bottom-color: var(--cf-primary); font-weight: 500; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+.card { background: var(--cf-card); border: 1px solid var(--cf-split); border-radius: var(--cf-radius); padding: 20px 24px; margin-bottom: 16px; }
+.card h2 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 24px; margin-bottom: 8px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label { color: var(--cf-text-2); font-size: 13px; }
+.field.row { flex-direction: row; align-items: center; gap: 8px; }
+.field.row label { color: var(--cf-text); font-size: 14px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.field.end { justify-content: flex-end; }
+
+input[type="text"], input[type="number"], select {
+  width: 100%; height: 32px; padding: 4px 11px; border: 1px solid var(--cf-border); border-radius: var(--cf-radius-sm);
+  background: var(--cf-card); color: var(--cf-text); font: inherit; transition: border-color var(--cf-motion-fast), box-shadow var(--cf-motion-fast);
+}
+input:hover, select:hover { border-color: var(--cf-primary-hover); }
+input:focus, select:focus { outline: 0; border-color: var(--cf-primary); box-shadow: var(--cf-shadow-focus); }
+input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--cf-primary); }
+
+.btn { height: 32px; padding: 0 15px; border-radius: var(--cf-radius-sm); border: 1px solid var(--cf-border); background: var(--cf-card); color: var(--cf-text); font: inherit; cursor: pointer; transition: all var(--cf-motion-fast); }
+.btn:hover { border-color: var(--cf-primary-hover); color: var(--cf-primary-hover); }
+.btn-primary { background: var(--cf-primary); border-color: var(--cf-primary); color: var(--cf-white); }
+.btn-primary:hover { background: var(--cf-primary-hover); border-color: var(--cf-primary-hover); color: var(--cf-white); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Состояние каналов и доступ к сайтам: строки «имя — статус — деталь». */
+.channel-status, .host-access { display: flex; flex-direction: column; gap: 6px; }
+.channel-row, .host-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--cf-border); border-radius: var(--cf-radius-sm); background: var(--cf-surface); }
+.channel-name, .host-name { min-width: 170px; font-size: 13px; }
+.channel-state { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--cf-surface-2); color: var(--cf-text-2); }
+.channel-state.is-ok { background: var(--cf-success-bg); color: var(--cf-success); }
+.channel-state.is-fail { background: var(--cf-danger-bg); color: var(--cf-danger); }
+.channel-state.is-idle { background: var(--cf-warn-bg); color: var(--cf-warn); }
+.channel-detail { flex: 1 1 240px; min-width: 0; font-size: 12px; color: var(--cf-text-2); overflow-wrap: anywhere; }
+
+.diag { display: none; margin: 16px 0 0; padding: 12px 16px; max-height: 420px; overflow: auto; border-radius: var(--cf-radius-sm); background: var(--cf-surface); font: 12px / 1.6 var(--cf-font-mono); white-space: pre-wrap; }
+.toast { position: fixed; top: 16px; left: 50%; transform: translate(-50%, -80px); padding: 9px 16px; border-radius: var(--cf-radius); background: var(--cf-card); color: var(--cf-text); box-shadow: var(--cf-shadow-3); transition: transform var(--cf-motion-fast); z-index: 10; }
+.toast.show { transform: translate(-50%, 0); }

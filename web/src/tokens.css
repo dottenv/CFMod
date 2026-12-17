@@ -1,0 +1,226 @@
+/*
+ * Канонические cf-* токены CFMod.
+ * Плоские сплошные поверхности, 1px границы, без градиентов и стекла.
+ * Все значения цветов живут здесь; JSX ссылается только на токены.
+ * Тёмная тема включается через data-theme="dark" на <html>.
+ */
+
+:root,
+:host {
+  color-scheme: light;
+
+  /* Текст */
+  --cf-text: #1f2733;
+  --cf-text-2: #48515f;
+  --cf-text-3: #394352;
+  --cf-muted: #6d7684;
+  --cf-muted-2: #8b939f;
+  --cf-label: #6d7684;
+  --cf-arrow: #98a1ad;
+  --cf-icon-muted: #8b939f;
+  --cf-white: #ffffff;
+
+  /* Поверхности — только сплошные цвета */
+  --cf-bg: #f5f6f8;
+  --cf-bg-2: #f0f2f5;
+  --cf-sidebar-bg: #f8f9fb;
+  --cf-card: #ffffff;
+  --cf-card-solid: #ffffff;
+  --cf-surface: #ffffff;
+  --cf-surface-2: #f8f9fb;
+  --cf-surface-3: #f1f3f6;
+  --cf-soft: #f0f2f5;
+  --cf-soft-2: #f6f7f9;
+  --cf-row-hover: #f2f4f7;
+  --cf-split: #e5e8ed;
+  --cf-disabled: #aab2bd;
+
+  /* Совместимость: имена «glass» сохранены, но это обычные сплошные поверхности */
+  --cf-glass: var(--cf-surface-2);
+  --cf-glass-strong: var(--cf-card);
+  --cf-glass-border: var(--cf-border);
+  --cf-glass-line: var(--cf-border-soft);
+
+  /* Границы — всегда 1px solid */
+  --cf-border: #dfe3e9;
+  --cf-border-soft: #eceef2;
+  --cf-border-strong: #cbd2dc;
+  --cf-border-panel: #e5e8ed;
+  --cf-input-border: #d6dbe3;
+
+  /* Акцент — один приглушённый синий */
+  --cf-primary: #315f9e;
+  --cf-primary-hover: #2b548c;
+  --cf-primary-dark: #274d80;
+  --cf-primary-press: #22436f;
+  --cf-primary-soft: #eaf0f8;
+  --cf-accent: var(--cf-primary);
+  --cf-accent-2: var(--cf-primary);
+  --cf-on-primary: #ffffff;
+  --cf-text-on-primary: var(--cf-on-primary);
+
+  /* Статусы */
+  --cf-ok: #2f7d5b;
+  --cf-ok-fg: #2f7d5b;
+  --cf-ok-bg: #eaf5f0;
+  --cf-ok-border: #cfe4da;
+  --cf-warn: #8a6300;
+  --cf-warn-strong: #8a6300;
+  --cf-warn-bg: #faf3e5;
+  --cf-warn-border: #ead8b8;
+  --cf-err: #a9434c;
+  --cf-err-bg: #fbedee;
+  --cf-err-border: #f0d3d6;
+  --cf-info-bg: #eaf0f8;
+  --cf-info-border: #cdd9e9;
+  --cf-live: #3f8f6b;
+  --cf-live-busy: #a88030;
+
+  /* Тени — максимум одна очень лёгкая, только для выезжающих слоёв */
+  --cf-shadow-1: 0 1px 2px rgba(20, 28, 40, 0.06);
+  --cf-shadow-2: 0 1px 2px rgba(20, 28, 40, 0.06);
+  --cf-shadow-3: 0 1px 2px rgba(20, 28, 40, 0.08);
+  --cf-shadow-4: 0 1px 2px rgba(20, 28, 40, 0.08);
+  --cf-shadow-primary: none;
+  --cf-shadow-tabbar: none;
+  --cf-shadow-focus: 0 0 0 1px var(--cf-primary);
+  --cf-shadow-drawer: 0 1px 2px rgba(20, 28, 40, 0.08);
+  --cf-overlay: rgba(17, 24, 34, 0.38);
+
+  /* Отступы */
+  --cf-space-1: 4px;
+  --cf-space-2: 8px;
+  --cf-space-3: 12px;
+  --cf-space-4: 16px;
+  --cf-space-5: 20px;
+  --cf-space-6: 24px;
+  --cf-space-8: 32px;
+
+  /* Радиусы: 6px элементы, 8px панели. 999px не используется */
+  --cf-radius-sm: 4px;
+  --cf-radius: 6px;
+  --cf-radius-lg: 8px;
+  --cf-radius-xl: 8px;
+  --cf-radius-2xl: 8px;
+  --cf-radius-pill: 6px;
+
+  /* Типографика */
+  --cf-font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto, Arial, sans-serif;
+  --cf-font-mono: Consolas, "SFMono-Regular", Menlo, monospace;
+  --cf-font-size: 13px;
+  --cf-line-height: 1.45;
+
+  /* Движение — только быстрые opacity/transform */
+  --cf-motion-fast: 120ms;
+  --cf-motion-base: 140ms;
+  --cf-motion-slow: 140ms;
+  --cf-ease-out: ease-out;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --cf-text: #e6e9ed;
+  --cf-text-2: #b2bac5;
+  --cf-text-3: #cdd3dc;
+  --cf-muted: #929ba7;
+  --cf-muted-2: #717b88;
+  --cf-label: #929ba7;
+  --cf-arrow: #737d8a;
+  --cf-icon-muted: #7b8592;
+  --cf-white: #ffffff;
+
+  --cf-bg: #14171c;
+  --cf-bg-2: #11151a;
+  --cf-sidebar-bg: #171b21;
+  --cf-card: #1d222a;
+  --cf-card-solid: #1d222a;
+  --cf-surface: #1d222a;
+  --cf-surface-2: #202630;
+  --cf-surface-3: #252c36;
+  --cf-soft: #262d37;
+  --cf-soft-2: #212730;
+  --cf-row-hover: #252c36;
+  --cf-split: #2c333e;
+  --cf-disabled: #4c5562;
+
+  --cf-glass: var(--cf-surface-2);
+  --cf-glass-strong: var(--cf-card);
+  --cf-glass-border: var(--cf-border);
+  --cf-glass-line: var(--cf-border-soft);
+
+  --cf-border: #303743;
+  --cf-border-soft: #282f39;
+  --cf-border-strong: #414a57;
+  --cf-border-panel: #2c333e;
+  --cf-input-border: #3a424f;
+
+  --cf-primary: #85a6d4;
+  --cf-primary-hover: #9ab7e0;
+  --cf-primary-dark: #7595c2;
+  --cf-primary-press: #6483ae;
+  --cf-primary-soft: #28364a;
+  --cf-accent: var(--cf-primary);
+  --cf-accent-2: var(--cf-primary);
+  --cf-on-primary: #141a22;
+  --cf-text-on-primary: var(--cf-on-primary);
+
+  --cf-ok: #6fae8f;
+  --cf-ok-fg: #6fae8f;
+  --cf-ok-bg: #22352c;
+  --cf-ok-border: #355144;
+  --cf-warn: #c29a52;
+  --cf-warn-strong: #c29a52;
+  --cf-warn-bg: #36301f;
+  --cf-warn-border: #54462b;
+  --cf-err: #cf7c85;
+  --cf-err-bg: #3a2629;
+  --cf-err-border: #5a373c;
+  --cf-info-bg: #28364a;
+  --cf-info-border: #3b5170;
+  --cf-live: #6fae8f;
+  --cf-live-busy: #c29a52;
+
+  --cf-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --cf-shadow-2: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --cf-shadow-3: 0 1px 2px rgba(0, 0, 0, 0.34);
+  --cf-shadow-4: 0 1px 2px rgba(0, 0, 0, 0.34);
+  --cf-shadow-primary: none;
+  --cf-shadow-tabbar: none;
+  --cf-shadow-focus: 0 0 0 1px var(--cf-primary);
+  --cf-shadow-drawer: 0 1px 2px rgba(0, 0, 0, 0.34);
+  --cf-overlay: rgba(0, 0, 0, 0.5);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cf-bg);
+  background-image: none;
+  color: var(--cf-text);
+  font: var(--cf-font-size)/var(--cf-line-height) var(--cf-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible {
+  outline: 1px solid var(--cf-primary) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

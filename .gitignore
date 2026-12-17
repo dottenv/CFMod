@@ -1,0 +1,36 @@
+# Зависимости
+node_modules/
+
+# Данные локального сервера и баз данных
+data/
+*.sqlite
+*.sqlite3
+
+# Локальные настройки и секреты
+.env
+.env.*
+local-config.json
+installer.local.json
+*.pem
+extension-signing-key.pub
+
+# Логи
+*.log
+cfmod.log
+cfmod-tunnel.log
+cfmod-tunnel.err.log
+
+# Сборки и кеши
+dist/
+.installer-cache/
+extension-unpacked/
+build-old.zip
+
+# Служебные файлы инструментов
+.agents/
+.freebuff/
+skills-lock.json
+
+# Файлы ОС
+.DS_Store
+Thumbs.db

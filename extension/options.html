@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>CFMod — Настройки</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="logo">⇄</span>
+          <div>
+            <span style="font-size:16px;font-weight:600;">CFMod</span>
+            <span style="font-size:11px;padding:2px 6px;border-radius:3px;background:var(--cf-warn-bg);color:var(--cf-warn);font-weight:600;margin-left:8px;">Beta</span>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="page">
+      <div class="card">
+        <p style="color:var(--cf-text-2);font-size:13px;margin:0;">
+          Все остальные настройки — поставщики и их сессии, параметры проверки, правила номенклатуры — находятся в CRM через плавающую шестерёнку.
+        </p>
+      </div>
+
+      <nav class="tabs cf-tabs" role="tablist">
+        <button class="tab cf-tab active" data-tab="orders" role="tab">Оформление заказов</button>
+        <button class="tab cf-tab" data-tab="pricing" role="tab">Коммерческое предложение</button>
+        <button class="tab cf-tab" data-tab="advanced" role="tab">Дополнительно</button>
+      </nav>
+
+      <!-- Оформление заказов: только глобальные значения по умолчанию -->
+      <section class="panel active" data-panel="orders" role="tabpanel">
+        <div class="card">
+          <h2>Значения по умолчанию (глобальные)</h2>
+          <p style="color:var(--cf-text-2);font-size:13px;margin:0 0 16px;">Используются, если у конкретного поставщика в CRM не заданы свои значения. Настройки поставщиков находятся в CRM через плавающую шестерёнку.</p>
+          <div class="grid">
+            <div class="field">
+              <label>Самовывоз / Доставка</label>
+              <select class="cf-select" id="orderDefaultFulfillment">
+                <option value="pickup">Самовывоз</option>
+                <option value="delivery">Доставка</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Оплата</label>
+              <select class="cf-select" id="orderDefaultPayment">
+                <option value="cash">Наличные</option>
+                <option value="card">Карта</option>
+                <option value="invoice">Безнал</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Коммерческое предложение: конструктор скидок за комплекс + минимальная маржа -->
+      <section class="panel" data-panel="pricing" role="tabpanel">
+        <div class="card">
+          <h2>Коммерческое предложение · скидки и маржа</h2>
+          <p style="color:var(--cf-text-2);font-size:13px;margin:0 0 16px;">
+            Применяется в режиме «КП» «Маркета». Скидка за комплекс зависит от количества позиций;
+            итог никогда не ниже минимальной маржи и не выше суммы без скидки.
+          </p>
+          <div id="kpPricing"></div>
+        </div>
+      </section>
+
+      <!-- Дополнительно: только диагностика, правила номенклатуры живут в CRM -->
+      <section class="panel" data-panel="advanced" role="tabpanel">
+        <div class="card">
+          <h2>Доступ к сайтам поставщиков</h2>
+          <p style="color:var(--cf-text-2);font-size:13px;margin:0 0 12px;">
+            Расширение больше не просит доступ ко всем сайтам при установке: разрешение выдаётся
+            только для тех поставщиков, которыми вы пользуетесь. Без доступа парсер вернёт ошибку
+            «Нет доступа к сайту» вместо непонятного сетевого сбоя.
+          </p>
+          <div id="hostAccess" class="host-access"></div>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h2>Состояние каналов</h2>
+          <p style="color:var(--cf-text-2);font-size:13px;margin:0 0 12px;">
+            Последняя попытка связи по каждому каналу: сервер синхронизации, курьер, график и CrmFix API.
+            Если канал не работает, здесь будет причина и время последней попытки.
+          </p>
+          <div id="channelStatus" class="channel-status"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn cf-btn btn-default" id="refreshChannelsBtn">Обновить</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h2>Диагностика</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn cf-btn btn-default" id="checkAuthBtn">Проверить доступы поставщиков</button>
+            <button class="btn cf-btn btn-default" id="openCrmfixBtn">Открыть CrmFix</button>
+          </div>
+          <pre id="diagOutput" class="diag"></pre>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

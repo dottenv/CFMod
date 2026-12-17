@@ -1,0 +1,22 @@
+{
+  "name": "cfmod",
+  "version": "1.1.0",
+  "private": true,
+  "description": "CFMod: локальный сервер, веб-клиент и расширение с интерактивным установщиком",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "install:cfmod": "node installer/index.js",
+    "start": "node src/index.js",
+    "dev": "node src/index.js",
+    "test": "node --test test/*.test.js",
+    "test:installer": "node --test test-installer/*.test.mjs",
+    "web:dev": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build",
+    "check": "node scripts/check-syntax.mjs && npm --prefix extension run lint",
+    "arch:report": "node scripts/arch-report.mjs"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  }
+}

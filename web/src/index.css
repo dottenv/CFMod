@@ -1,0 +1,331 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--cf-bg);
+    background-image: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    touch-action: manipulation;
+  }
+
+  input,
+  textarea,
+  select {
+    color-scheme: inherit;
+  }
+
+  /* Запрет стекла в том числе для inline-стилей компонентов. */
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+.h-dvh {
+  height: 100vh;
+  height: 100dvh;
+}
+
+@layer components {
+  .cf-card-app {
+    @apply rounded-cf-lg border border-cf-border;
+    background: var(--cf-card);
+  }
+
+  .cf-field {
+    @apply w-full rounded-cf border border-cf-input-border bg-cf-card-solid px-cf-3 py-cf-2 text-cf-text outline-none transition-colors;
+    min-height: 38px;
+  }
+
+  .cf-field::placeholder {
+    color: var(--cf-muted);
+  }
+
+  .cf-field:focus {
+    border-color: var(--cf-primary);
+  }
+
+  .cf-label {
+    @apply mb-cf-1 block text-[11px] font-medium text-cf-muted;
+  }
+
+  .cf-btn {
+    @apply inline-flex items-center justify-center gap-cf-2 rounded-cf border border-transparent px-cf-3 py-cf-2 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    min-height: 38px;
+  }
+
+  .cf-btn--primary {
+    background: var(--cf-primary);
+    color: var(--cf-on-primary);
+    border-color: var(--cf-primary);
+  }
+
+  .cf-btn--primary:hover:not(:disabled) {
+    background: var(--cf-primary-hover);
+    border-color: var(--cf-primary-hover);
+  }
+
+  .cf-btn--primary:active:not(:disabled) {
+    background: var(--cf-primary-press);
+  }
+
+  .cf-btn--ghost {
+    @apply border border-cf-border text-cf-text;
+    background: var(--cf-card);
+  }
+
+  .cf-btn--ghost:hover:not(:disabled) {
+    background: var(--cf-row-hover);
+  }
+
+  .cf-btn--danger {
+    @apply text-cf-err;
+    background: var(--cf-err-bg);
+    border-color: var(--cf-err-border);
+  }
+
+  .cf-btn--danger:hover:not(:disabled) {
+    background: var(--cf-err-bg);
+    border-color: var(--cf-err);
+  }
+
+  .cf-icon-btn {
+    @apply inline-flex items-center justify-center rounded-cf text-cf-muted transition-colors;
+    min-height: 36px;
+    min-width: 36px;
+  }
+
+  .cf-icon-btn:hover {
+    background: var(--cf-soft);
+    color: var(--cf-text);
+  }
+
+  .cf-badge {
+    @apply inline-flex items-center rounded-cf-sm px-cf-2 py-0.5 text-[11px] font-medium;
+  }
+
+  .cf-badge--info {
+    @apply text-cf-primary;
+    background: var(--cf-info-bg);
+  }
+
+  .cf-badge--warn {
+    @apply text-cf-warn;
+    background: var(--cf-warn-bg);
+  }
+
+  .cf-badge--err {
+    @apply text-cf-err;
+    background: var(--cf-err-bg);
+  }
+
+  .cf-badge--neutral {
+    @apply text-cf-muted;
+    background: var(--cf-soft);
+  }
+
+  .cf-empty {
+    @apply flex flex-col items-center gap-cf-3 px-cf-6 py-cf-8 text-center text-cf-muted;
+  }
+
+  .cf-skeleton {
+    @apply rounded-cf-lg;
+    background: var(--cf-soft);
+    animation: cf-skeleton-pulse 1.2s ease-in-out infinite;
+  }
+
+  .cf-fab {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  .cf-toast-stack {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    right: 12px;
+    left: 12px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  @media (min-width: 640px) {
+    .cf-toast-stack {
+      left: auto;
+      width: 340px;
+    }
+  }
+
+  .cf-toast {
+    @apply rounded-cf-lg border border-cf-border text-cf-text;
+    background: var(--cf-card);
+    box-shadow: var(--cf-shadow-1);
+    padding: 10px 10px 10px 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: auto;
+    animation: cf-toast-in var(--cf-motion-base) var(--cf-ease-out);
+  }
+
+  .cf-toast-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cf-toast-title {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .cf-toast-text {
+    font-size: 12px;
+    color: var(--cf-muted);
+    margin-top: 2px;
+  }
+
+  .cf-toast-close {
+    @apply flex items-center justify-center rounded-cf text-cf-muted;
+    min-width: 28px;
+    min-height: 28px;
+    flex-shrink: 0;
+  }
+
+  .cf-toast-close:hover {
+    background: var(--cf-soft);
+    color: var(--cf-text);
+  }
+}
+
+@keyframes cf-skeleton-pulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes cf-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cf-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cf-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cf-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cf-drawer-in {
+  from {
+    transform: translateX(-8px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.cf-animate-sheet {
+  animation: cf-sheet-up var(--cf-motion-base) var(--cf-ease-out);
+}
+
+.cf-animate-sheet-side {
+  animation: cf-sheet-in var(--cf-motion-base) var(--cf-ease-out);
+}
+
+.cf-animate-fade {
+  animation: cf-fade-in var(--cf-motion-base) var(--cf-ease-out);
+}
+
+.cf-animate-drawer {
+  animation: cf-drawer-in var(--cf-motion-fast) var(--cf-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-skeleton,
+  .cf-toast,
+  .cf-animate-sheet,
+  .cf-animate-sheet-side,
+  .cf-animate-fade,
+  .cf-animate-drawer {
+    animation: none !important;
+  }
+}
+
+/*
+ * Наследие старых компонентов: сплошные границы и средняя жирность.
+ * Базовые классы оставлены как страховка для будущих подключений.
+ */
+.cf-animate-sheet .border-dashed {
+  border-style: solid !important;
+}
+
+.font-semibold,
+.font-bold {
+  font-weight: 500 !important;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cf-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--cf-border-strong);
+  border-radius: 6px;
+}

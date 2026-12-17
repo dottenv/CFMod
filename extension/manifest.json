@@ -1,0 +1,117 @@
+{
+  "manifest_version": 3,
+  "name": "CFMod",
+  "version": "2.2.0",
+  "version_name": "2.2.0 CFMod — редизайн веб-клиента и оффлайн",
+  "description": "CFMod: настройки внутри CrmFix, автоматическая сверка заказов и закупок, каталог запчастей, рассылки. Данные клиентов не уходят.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "tabGroups",
+    "scripting",
+    "alarms",
+    "notifications",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://api.base.pedant.ru/*",
+    "https://crmfix.ru/*",
+    "https://*.crmfix.ru/*",
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*",
+    "http://127.0.0.1:8100/*"
+  ],
+  "optional_host_permissions": [
+    "https://*.moba.ru/*",
+    "https://liberti.ru/*",
+    "https://*.liberti.ru/*",
+    "https://mlservice.pro/*",
+    "https://*.mlservice.pro/*",
+    "https://www.partsdirect.ru/*",
+    "https://partsdirect.ru/*",
+    "https://remag-opt.ru/*",
+    "https://*.remag-opt.ru/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "CFMod"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://crmfix.ru/*",
+        "https://*.crmfix.ru/*"
+      ],
+      "js": [
+        "content/crmfix.js",
+        "content/panel.js",
+        "content/generated/ui-runtime.js",
+        "content/generated/ui-dom.js",
+        "content/generated/ui-bridge.js",
+        "content/branding.js",
+        "shared/messenger-qr/qr-encoder.js",
+        "shared/messenger-qr/index.js",
+        "content/messenger-qr.js",
+        "shared/ui/launcher.js",
+        "shared/ui/todo-stats.js",
+        "shared/ui/toast.js",
+        "shared/adverts/index.js",
+        "content/adverts.js",
+        "content/generated/price-calculator.js",
+        "content/generated/cart-offers.js",
+        "content/cart.js",
+        "content/schedule.js",
+        "content/generated/todo-shared.js",
+        "content/todo.js",
+        "content/cfmod-settings.js",
+        "content/reconcile-ui.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://crmfix.ru/orders*",
+        "https://*.crmfix.ru/orders*"
+      ],
+      "js": [
+        "content/crmfix.js",
+        "content/generated/ui-runtime.js",
+        "content/generated/ui-dom.js",
+        "content/generated/ui-bridge.js",
+        "content/branding.js",
+        "shared/messenger-qr/qr-encoder.js",
+        "shared/messenger-qr/index.js",
+        "content/messenger-qr.js",
+        "shared/ui/launcher.js",
+        "shared/ui/todo-stats.js",
+        "shared/ui/toast.js",
+        "shared/adverts/index.js",
+        "content/adverts.js",
+        "content/orders.js",
+        "shared/parts-filters.js",
+        "content/generated/price-calculator.js",
+        "content/generated/cart-offers.js",
+        "content/cart.js",
+        "content/schedule.js",
+        "content/generated/todo-shared.js",
+        "content/todo.js",
+        "content/service-centers.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

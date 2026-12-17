@@ -1,0 +1,230 @@
+/* CFMod — framework-free компоненты.
+   Используются и в light DOM (drawer заказов, popup, options), и в Shadow DOM
+   (корзина, панели заказов). Все значения берутся из tokens.css.
+   Префикс cf-* исключает конфликты с CSS CrmFix и сторонними фреймворками.
+
+   Базовый слой нейтрален: он даёт палитру, отступы, фокус и анимацию, но не
+   задаёт ширину/высоту панели и не обрезает контент. Геометрию (380px drawer,
+   сетки и колонки корзины) задают локальные стили orders.js / cart.js. */
+
+/* box-sizing нужен и в light DOM, и в Shadow DOM корзины: без него
+   width:100% + padding + border вылезает за узкую колонку. */
+.cf-panel, .cf-panel__head, .cf-panel__title, .cf-panel__close,
+.cf-tabs, .cf-tab, .cf-body, .cf-footer,
+.cf-card, .cf-card__title, .cf-card__meta,
+.cf-btn, .cf-input, .cf-select, .cf-textarea,
+.cf-badge, .cf-chip, .cf-empty, .cf-toast, .cf-checkbox, .cf-divider,
+.cf-skeleton { box-sizing: border-box; }
+
+/* Дети flex/grid-контейнеров должны сжиматься: длинный заголовок или ярлык
+   не раздвигает узкую панель. */
+.cf-panel__head, .cf-body, .cf-footer, .cf-tabs, .cf-card, .cf-card__meta,
+.cf-panel__head > *, .cf-tabs > *, .cf-card__meta > *,
+.cf-footer > *, .cf-body > .cf-card { min-width: 0; }
+
+.cf-panel {
+  background: var(--cf-card);
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius-lg);
+  box-shadow: var(--cf-shadow-1);
+  color: var(--cf-text);
+  font-family: var(--cf-font);
+  font-size: var(--cf-font-size);
+  line-height: var(--cf-line-height);
+  /* overflow намеренно не задаётся: локальные стили сами решают, что обрезать */
+}
+.cf-panel__head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--cf-space-2);
+  padding: var(--cf-space-3);
+  border-bottom: 1px solid var(--cf-border-soft);
+  /* Плоская поверхность: в веб-клиенте нет градиентов и «стекла». */
+  background: var(--cf-card);
+}
+.cf-panel__title { margin: 0; font-size: 14px; font-weight: 600; }
+.cf-panel__close {
+  width: 26px; height: 26px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--cf-border); border-radius: var(--cf-radius-sm);
+  background: var(--cf-card); color: var(--cf-muted);
+  font: inherit; font-size: 14px; line-height: 1; cursor: pointer;
+}
+.cf-panel__close:hover { border-color: var(--cf-primary); color: var(--cf-primary); }
+
+.cf-tabs {
+  display: flex; gap: 3px; padding: 3px;
+  border: 1px solid var(--cf-border); border-radius: var(--cf-radius);
+  background: var(--cf-soft);
+}
+.cf-tab {
+  flex: 1 1 0; padding: 7px 6px;
+  border: 1px solid transparent; border-radius: var(--cf-radius-sm);
+  background: transparent; color: var(--cf-text-2);
+  font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.cf-tab:hover { color: var(--cf-text); background: var(--cf-row-hover); }
+.cf-tab.is-active {
+  background: var(--cf-card); color: var(--cf-text);
+  border-color: var(--cf-border); box-shadow: none;
+}
+
+.cf-body { padding: var(--cf-space-3); overflow-y: auto; overscroll-behavior: contain; }
+.cf-footer {
+  padding: var(--cf-space-3);
+  border-top: 1px solid var(--cf-border);
+  background: var(--cf-white);
+}
+
+.cf-card {
+  border: 1px solid var(--cf-border); border-radius: var(--cf-radius);
+  background: var(--cf-card); padding: 9px 11px;
+  /* Карточка веб-клиента — просто рамка, без тени. */
+  box-shadow: none;
+}
+.cf-card + .cf-card { margin-top: var(--cf-space-2); }
+.cf-card__title { font-weight: 700; }
+.cf-card__meta {
+  display: flex; justify-content: space-between; gap: var(--cf-space-2);
+  font-size: 11.5px; color: var(--cf-muted);
+}
+
+/* Кнопки повторяют .cf-btn из веб-клиента: 6px радиус, 500, лёгкий hover. */
+.cf-btn {
+  min-height: 34px; padding: 8px 12px; max-width: 100%;
+  border: 1px solid var(--cf-border); border-radius: var(--cf-radius);
+  background: var(--cf-card); color: var(--cf-text);
+  font: inherit; font-size: 13px; font-weight: 500; line-height: 1.4;
+  cursor: pointer;
+  transition: background var(--cf-motion-fast), border-color var(--cf-motion-fast), color var(--cf-motion-fast);
+}
+.cf-btn:hover:not(:disabled) { border-color: var(--cf-border-strong); background: var(--cf-row-hover); color: var(--cf-text); }
+.cf-btn:disabled { opacity: .5; cursor: not-allowed; }
+.cf-btn--primary {
+  border-color: var(--cf-primary); background: var(--cf-primary); color: var(--cf-text-on-primary);
+}
+.cf-btn--primary:not(:disabled):hover {
+  border-color: var(--cf-primary-hover); background: var(--cf-primary-hover); color: var(--cf-text-on-primary);
+}
+.cf-btn--primary:not(:disabled):active { background: var(--cf-primary-press); border-color: var(--cf-primary-press); }
+.cf-btn--ghost { border-color: var(--cf-border); background: var(--cf-card); }
+.cf-btn--ghost:not(:disabled):hover { background: var(--cf-row-hover); }
+.cf-btn--danger { border-color: var(--cf-err-border); background: var(--cf-err-bg); color: var(--cf-err); }
+.cf-btn--danger:not(:disabled):hover { border-color: var(--cf-err); background: var(--cf-err-bg); color: var(--cf-err); }
+
+/* Единый спиннер занятости: текст в кнопке не нужен, состояние читается по
+   вращению и aria-label. */
+.cf-spinner {
+  display: inline-block; width: 14px; height: 14px;
+  vertical-align: -2px; border: 2px solid currentColor;
+  border-right-color: transparent; border-radius: 50%;
+  animation: cf-spin .7s linear infinite;
+}
+@keyframes cf-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .cf-spinner { animation-duration: 0s; }
+}
+
+.cf-input,
+.cf-select,
+.cf-textarea {
+  width: 100%; min-width: 0;
+  border: 1px solid var(--cf-input-border); border-radius: var(--cf-radius);
+  background: var(--cf-card); color: var(--cf-text);
+  font: inherit; font-size: 13px; outline: none;
+  transition: border-color var(--cf-motion-fast);
+}
+.cf-input, .cf-select { min-height: 34px; padding: 7px 8px; }
+.cf-textarea { min-height: 72px; padding: 8px 10px; resize: vertical; }
+.cf-textarea.compact { min-height: 50px; }
+.cf-input:focus, .cf-select:focus, .cf-textarea:focus {
+  border-color: var(--cf-primary); box-shadow: none;
+}
+
+.cf-badge {
+  display: inline-grid; place-items: center;
+  min-width: 18px; height: 18px; padding: 0 5px; max-width: 100%;
+  border-radius: var(--cf-radius-sm);
+  background: var(--cf-primary-soft); color: var(--cf-primary);
+  font-size: 11px; font-weight: 500; overflow-wrap: anywhere;
+  box-shadow: none;
+}
+.cf-badge--ok { background: var(--cf-ok-bg); color: var(--cf-ok); box-shadow: none; }
+.cf-badge--warn { background: var(--cf-warn-bg); color: var(--cf-warn); box-shadow: none; }
+.cf-badge--err { background: var(--cf-err-bg); color: var(--cf-err); box-shadow: none; }
+.cf-badge--info { background: var(--cf-info-bg); color: var(--cf-primary-dark); box-shadow: none; }
+
+.cf-chip {
+  display: inline-block; padding: 3px 8px; max-width: 100%;
+  border: 1px solid var(--cf-border); border-radius: var(--cf-radius-sm);
+  background: var(--cf-soft-2); color: var(--cf-text-2);
+  font-size: 11px; font-weight: 500; overflow-wrap: anywhere; cursor: pointer;
+}
+.cf-chip:hover { border-color: var(--cf-primary); background: var(--cf-primary-soft); color: var(--cf-primary); }
+
+.cf-empty { padding: var(--cf-space-5) var(--cf-space-2); color: var(--cf-muted); text-align: center; }
+
+.cf-toast {
+  padding: 9px 16px; border-radius: var(--cf-radius-lg);
+  background: var(--cf-card); border: 1px solid var(--cf-border); color: var(--cf-text);
+  box-shadow: var(--cf-shadow-1);
+}
+
+.cf-checkbox {
+  width: 16px; height: 16px; margin: 0;
+  accent-color: var(--cf-primary); cursor: pointer;
+}
+
+.cf-divider { height: 1px; margin: var(--cf-space-2) 0; border: 0; background: var(--cf-border-soft); }
+
+.cf-skeleton {
+  border-radius: var(--cf-radius-lg);
+  background: var(--cf-soft);
+  animation: cf-skeleton-pulse 1.4s ease-in-out infinite;
+}
+@keyframes cf-skeleton-pulse { 50% { opacity: .55; } }
+
+/* Единый видимый фокус для клавиатуры — мышь его не показывает. */
+.cf-panel__close:focus-visible,
+.cf-tab:focus-visible,
+.cf-btn:focus-visible,
+.cf-input:focus-visible,
+.cf-select:focus-visible,
+.cf-textarea:focus-visible,
+.cf-chip:focus-visible,
+.cf-checkbox:focus-visible {
+  outline: 1px solid var(--cf-primary);
+  outline-offset: 2px;
+}
+
+/* --- Единая анимация открытия оверлеев и панелей ---
+   Классы навешиваются в момент open(), когда `.hidden` уже снят.
+   Закрытие остаётся мгновенным: `display:none` не интерполируется. */
+@keyframes cf-overlay-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes cf-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--cf-panel-enter-shift), 0) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes cf-panel-slide-in {
+  from { opacity: .6; transform: translate3d(100%, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.cf-anim-fade  { animation: cf-overlay-in var(--cf-motion-base) var(--cf-ease-out) both; }
+.cf-anim-pop   { animation: cf-panel-in var(--cf-motion-base) var(--cf-ease-out) both; }
+.cf-anim-slide { animation: cf-panel-slide-in var(--cf-motion-slow) var(--cf-ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-panel, .cf-panel__close, .cf-tab, .cf-btn,
+  .cf-input, .cf-select, .cf-textarea, .cf-chip, .cf-skeleton,
+  .cf-anim-fade, .cf-anim-pop, .cf-anim-slide {
+    animation: none !important;
+    transition: none !important;
+  }
+}

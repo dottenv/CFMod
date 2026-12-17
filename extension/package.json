@@ -1,0 +1,20 @@
+{
+  "name": "cfmod-extension",
+  "version": "2.1.0",
+  "private": true,
+  "description": "CFMod — расширение Chrome (MV3) для работы с CRM.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "lint": "eslint .",
+    "check": "npm run lint && node --check background.js"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0"
+  }
+}

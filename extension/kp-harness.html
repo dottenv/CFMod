@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><title>KP</title></head><body>
+<script>
+window.__sendLog=[];
+window.chrome={runtime:{sendMessage:async(m)=>{
+  window.__sendLog.push(m.type);
+  if(m.type==="PRICE_LIST") return {ok:true,platform:"android",model:{id:"m1",name:"Redmi Note 12"},services:[],matches:[]};
+  if(m.type==="SEARCH_PARTS") return {ok:true,offers:[{name:"Дисплей Redmi Note 12",price:8000,supplier:"moba",supplierLabel:"Moba",available:true,stock:5}],suppliers:[],message:""};
+  if(m.type==="GET_STATE") return {ok:true,settings:{}};
+  if(m.type==="CART_ALL") return {ok:true,parts:[]};
+  return {ok:true};
+}},storage:{onChanged:{addListener:function(){}}}};
+window.__cfLauncher={mount:function(){}};window.__cfUi={injectUiStyles:function(){}};window.__cfPartsFilters={};
+</script>
+<script src="content/generated/price-calculator.js"></script>
+<script src="content/cart.js"></script>
+</body></html>
